@@ -1,3 +1,13 @@
 [
-    "docs/think.txt"
+    "docs/think.txt",
+    "docs/bin",
+    "docs/bin_listener",
+    "docs/btk",
+    "docs/common",
+    "docs/compiler",
+    "docs/gtk",
+    "docs/people",
+    "docs/resources",
+    "docs/scriptings",
+    "docs/tokenizer"
 ]
