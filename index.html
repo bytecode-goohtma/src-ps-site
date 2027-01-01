@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRC-PS Document Center</title>
+<style>
+  :root {
+    --bg: #222222;
+    --header-bg: #262626;
+    --sidebar-bg: #202020;
+    --border: #e0e0e0;
+    --accent: #0067b8;
+    --accent-hover: #005a9e;
+    --text: #ffffff;
+    --text-muted: #a2a2a2;
+    --item-hover: #5b5c5d;
+    --item-active: #ababab;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+
+  header .logo {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  header .logo svg { width: 24px; height: 24px; }
+
+  header .path {
+    margin-left: 12px;
+    color: var(--text-muted);
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  header .spacer { flex: 1; }
+
+  header button {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text);
+    transition: background .15s;
+  }
+
+  header button:hover { background: var(--item-hover); }
+
+  .layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  aside {
+    width: 280px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 12px 8px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  aside .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--text-muted);
+    padding: 8px 8px 4px;
+    font-weight: 600;
+  }
+
+  .tree { list-style: none; margin: 0; padding: 0; }
+
+  .tree-item { margin: 1px 0; }
+
+  .tree-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    transition: background .12s;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .tree-row:hover { background: var(--item-hover); }
+  .tree-row.active { background: var(--item-active); font-weight: 500; }
+
+  .tree-row .icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tree-row .icon svg { width: 16px; height: 16px; }
+
+  .tree-row .chevron {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    transition: transform .15s;
+    color: var(--text-muted);
+  }
+
+  .tree-row .chevron.collapsed { transform: rotate(-90deg); }
+
+  .tree-row .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tree-children { list-style: none; margin: 0; padding-left: 18px; }
+  .tree-children.collapsed { display: none; }
+
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 40px;
+    min-width: 0;
+  }
+
+  .content-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 32px 40px;
+    max-width: 860px;
+    margin: 0 auto;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+
+  .content-card h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 600;
+  }
+
+  .content-card .description {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin: 0 0 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .content-card .body {
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .empty-state {
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 15vh;
+    font-size: 15px;
+  }
+
+  .empty-state svg { width: 64px; height: 64px; opacity: .35; margin-bottom: 16px; }
+
+  aside::-webkit-scrollbar, main::-webkit-scrollbar { width: 10px; }
+  aside::-webkit-scrollbar-thumb, main::-webkit-scrollbar-thumb {
+    background: #c8c8c8; border-radius: 5px; border: 2px solid transparent; background-clip: content-box;
+  }
+  aside::-webkit-scrollbar-thumb:hover, main::-webkit-scrollbar-thumb:hover { background: #a8a8a8; background-clip: content-box; }
+
+  @media (max-width: 720px) {
+    aside { width: 220px; }
+    main { padding: 20px 16px; }
+    .content-card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+    </svg>
+    SRC-PS Document Center
+  </div>
+  <div class="path" id="currentPath">/</div>
+  <div class="spacer"></div>
+  <button id="refreshBtn" title="Обновить">↻ Refresh</button>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="section-title">Документы</div>
+    <ul class="tree" id="fileTree"></ul>
+  </aside>
+  <main id="contentArea">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <div>[No file selected failure call] Select a file in sidebar</div>
+    </div>
+  </main>
+</div>
+
+<script>
+const FILE_EXT = '.txt';       
+const MANIFEST = 'files.json'; 
+function parseDocument(text) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  let title = '';
+  let description = '';
+  let mainContent = '';
+  let inMain = false;
+  const mainLines = [];
+
+  for (const line of lines) {
+    if (!inMain) {
+      const tMatch = line.match(/^--@title:\s*(.*)$/i);
+      if (tMatch) { title = tMatch[1].trim(); continue; }
+      const dMatch = line.match(/^--@description:\s*(.*)$/i);
+      if (dMatch) { description = dMatch[1].trim(); continue; }
+      if (/^--@maincontent\b/i.test(line)) {
+        inMain = true;
+        const rest = line.replace(/^--@maincontent\s*/i, '');
+        if (rest) mainLines.push(rest);
+        continue;
+      }
+    } else {
+      mainLines.push(line);
+    }
+  }
+
+  mainContent = mainLines.join('\n').replace(/^\n+/, '').replace(/\s+$/, '');
+  return { title, description, mainContent };
+}
+async function loadManifest() {
+  try {
+    const res = await fetch(MANIFEST, { cache: 'no-store' });
+    if (!res.ok) throw new Error('manifest not found');
+    const data = await res.json();
+    return Array.isArray(data) ? data : (data.files || []);
+    } catch (e) {
+
+    return [
+      ''
+    ]; // ^ returns an empty array if we couldn't find anything to make site don't fall
+  }
+}
+
+function buildTree(paths) {
+  const root = { name: '', type: 'folder', children: {}, path: '' };
+
+  for (const p of paths) {
+    const parts = p.split('/').filter(Boolean);
+    let node = root;
+    let acc = '';
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      acc = acc ? acc + '/' + part : part;
+      const isFile = i === parts.length - 1;
+      if (isFile) {
+        if (!node.children[part]) {
+          node.children[part] = { name: part, type: 'file', path: acc };
+        }
+      } else {
+        if (!node.children[part]) {
+          node.children[part] = { name: part, type: 'folder', children: {}, path: acc };
+        }
+        node = node.children[part];
+      }
+    }
+  }
+  return root;
+}
+
+function sortChildren(node) {
+  const entries = Object.values(node.children);
+  entries.sort((a, b) => {
+    if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+    return a.name.localeCompare(b.name, 'ru');
+  });
+  return entries;
+}
+
+const ICONS = {
+  folder: `<svg viewBox="0 0 24 24" fill="#f0b429" stroke="#d99e1e" stroke-width="1.5" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+  file: `<svg viewBox="0 0 24 24" fill="#fff" stroke="#7a7a7a" stroke-width="1.5" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8" fill="none"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`
+}; // css icons stolen from some site 
+
+// file tree think function (aka META:Think in GLua)
+function renderTree(node, container) {
+  container.innerHTML = '';
+  const entries = sortChildren(node);
+
+  for (const entry of entries) {
+    const li = document.createElement('li');
+    li.className = 'tree-item';
+
+    if (entry.type === 'folder') {
+      const row = document.createElement('div');
+      row.className = 'tree-row';
+      const chev = document.createElement('span');
+      chev.className = 'chevron';
+      chev.innerHTML = ICONS.chevron;
+      const icon = document.createElement('span');
+      icon.className = 'icon';
+      icon.innerHTML = ICONS.folder;
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = entry.name;
+      row.append(chev, icon, label);
+
+      const childrenUl = document.createElement('ul');
+      childrenUl.className = 'tree-children';
+      renderTree(entry, childrenUl);
+      // recursive call to make folders open themself
+      row.addEventListener('click', () => {
+        childrenUl.classList.toggle('collapsed');
+        chev.classList.toggle('collapsed');
+      });
+
+      li.append(row, childrenUl);
+    } else {
+      const row = document.createElement('div');
+      row.className = 'tree-row';
+      row.dataset.path = entry.path;
+
+      const spacer = document.createElement('span');
+      spacer.style.width = '14px';
+      spacer.style.flexShrink = '0';
+
+      const icon = document.createElement('span');
+      icon.className = 'icon';
+      icon.innerHTML = ICONS.file;
+
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = entry.name.replace(/\.[^.]+$/, '');
+
+      row.append(spacer, icon, label);
+      row.addEventListener('click', () => openFile(entry.path, row));
+
+      li.append(row);
+    }
+
+    container.append(li);
+  }
+}
+
+let activeRow = null; 
+async function openFile(path, rowEl) {
+  if (activeRow) activeRow.classList.remove('active');
+  if (rowEl) { rowEl.classList.add('active'); activeRow = rowEl; }
+
+  document.getElementById('currentPath').textContent = '/ ' + path.replace(/\//g, ' / ');
+  const main = document.getElementById('contentArea');
+  main.innerHTML = `<div class="empty-state">Загрузка…</div>`;
+
+  try {
+    const res = await fetch(path, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const doc = parseDocument(text);
+
+    main.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'content-card';
+    const h1 = document.createElement('h1');
+    h1.textContent = doc.title || path.split('/').pop().replace(/\.[^.]+$/, '');
+    const desc = document.createElement('p');
+    desc.className = 'description';
+    desc.textContent = doc.description || 'Без описания';
+    const body = document.createElement('div');
+    body.className = 'body';
+    body.textContent = doc.mainContent || '(пусто)';
+
+    card.append(h1, desc, body);
+    main.append(card);
+    main.scrollTop = 0;
+  } catch (e) {
+    let ecst = ''
+    if( e.message == "NetworkError when attempting to fetch resource."){
+        ecst = "Server is not responding? [FAILURE CALL]"
+    }
+    main.innerHTML = `<div class="empty-state">Can't load file «${path}»<br><small>${ecst}</small></div>`;
+  }
+}
+
+async function init() {
+  const treeUl = document.getElementById('fileTree');
+  const paths = await loadManifest();
+  const tree = buildTree(paths);
+  renderTree(tree, treeUl);
+}
+// like if __name__ == "__main__" in python etc.
+
+document.getElementById('refreshBtn').addEventListener('click', () => {
+  activeRow = null;
+  document.getElementById('contentArea').innerHTML =
+    `<div class="empty-state"><div>[No file selected failure call] Select a file in sidebar</div></div>`;
+  document.getElementById('currentPath').textContent = '/';
+  init();
+});
+
+init();
+</script>
+</body>
+</html>
