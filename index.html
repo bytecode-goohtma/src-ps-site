@@ -161,7 +161,7 @@
   }
 
   .content-card {
-    background: #fff;
+    background: #212121;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 32px 40px;
@@ -396,7 +396,7 @@ async function openFile(path, rowEl) {
 
   document.getElementById('currentPath').textContent = '/ ' + path.replace(/\//g, ' / ');
   const main = document.getElementById('contentArea');
-  main.innerHTML = `<div class="empty-state">Загрузка…</div>`;
+  main.innerHTML = `<div class="empty-state">loading</div>`;
 
   try {
     const res = await fetch(path, { cache: 'no-store' });
@@ -411,10 +411,10 @@ async function openFile(path, rowEl) {
     h1.textContent = doc.title || path.split('/').pop().replace(/\.[^.]+$/, '');
     const desc = document.createElement('p');
     desc.className = 'description';
-    desc.textContent = doc.description || 'Без описания';
+    desc.textContent = doc.description || 'No description';
     const body = document.createElement('div');
     body.className = 'body';
-    body.textContent = doc.mainContent || '(пусто)';
+    body.textContent = doc.mainContent || '(empty)';
 
     card.append(h1, desc, body);
     main.append(card);
